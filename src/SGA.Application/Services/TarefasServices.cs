@@ -17,6 +17,22 @@ public class TarefaService
         projetoRepository = _projetoRepository;
     }
 
+    public async Task<List<TarefaListaDTO>> ListarTodasAsync()
+    {
+        var tarefas = await tarefasRepository.ListarTodasAsync();
+
+        return tarefas.Select(t => new TarefaListaDTO
+        {
+            Id = t.Id,
+            Titulo = t.Titulo,
+            Status = t.Status,
+            Prioridade = t.Prioridade,
+            ProjetoId = t.ProjetoId,
+            ProjetoNome = t.Projeto.Nome,
+            ProjetoStatus = t.Projeto.Status
+        }).ToList();
+    }
+
     public async Task<List<TarefaDTO>> ListarPorProjetoAsync(int projetoId)
     {
         var tarefas = await tarefasRepository.ListarPorProjetoAsync(projetoId);

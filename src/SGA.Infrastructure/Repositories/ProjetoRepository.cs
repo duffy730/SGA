@@ -1,7 +1,8 @@
-﻿using SGA.Application.Interfaces;
-using SGA.Infrastructure.Data;
-using SGA.Domain.Entities;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
+using SGA.Application.Interfaces;
+using SGA.Domain.Entities;
+using SGA.Infrastructure.Data;
 
 namespace SGA.Infrastructure.Repositories;
 
@@ -44,4 +45,6 @@ public class ProjetoRepository : IProjetoRepository
     public Task<bool> ExisteNomeAsync(string nome, int? ignorarId = null) =>
         _context.Projetos
             .AnyAsync(p => p.Nome == nome.Trim() && (ignorarId == null || p.Id != ignorarId));
+
+    public void Remover(ProjetoEntitie projeto) => _context.Projetos.Remove(projeto);
 }
