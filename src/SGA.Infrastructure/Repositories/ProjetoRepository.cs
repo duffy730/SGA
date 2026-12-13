@@ -17,6 +17,7 @@ public class ProjetoRepository : IProjetoRepository
 
     public Task<List<ProjetoEntitie>> ListarAsync() =>
         _context.Projetos
+            .Include(p => p.Tarefas)
             .OrderBy(p => p.Nome)
             .ToListAsync();
     

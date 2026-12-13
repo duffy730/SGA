@@ -63,19 +63,14 @@ public class ProjetoService
         await _projetoRepository.SalvarAsync();
     }
 
-    public async Task AtualizarAsync(int id, ProjetoDTO dto)
+    public async Task EditarAsync(int id, string nome, string? descricao,
+                              string? urlRepositorio, string? stack, StatusProjeto status)
     {
         var projeto = await _projetoRepository.ObterPorIdAsync(id)
-             ?? throw new SgaException(CodigosErro.ProjetoNaoEncontrado);
+            ?? throw new SgaException(CodigosErro.ProjetoNaoEncontrado);
 
-        if (await _projetoRepository.ExisteNomeAsync(dto.Nome, id))
-            throw new SgaException(CodigosErro.ProjetoNomeDuplicado);
-
-        projeto.Atualizar(
-            dto.Nome, 
-            dto.Descricao, 
-            dto.UrlRepositorio, 
-            dto.Stack);
+        projeto.Atualizar(nome, descricao, urlRepositorio, stack);
+        projeto.AlterarStatus(status);
 
         await _projetoRepository.SalvarAsync();
     }
