@@ -11,4 +11,5 @@ public class ProjetoDTO
     public string? Stack { get; set; }
     public StatusProjeto Status { get; set; }
     public DateTime DataCriado { get; set; }
+    public int TotalTarefas { get; set; }
 }
