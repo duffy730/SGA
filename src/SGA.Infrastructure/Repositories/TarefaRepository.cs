@@ -14,11 +14,33 @@ public class TarefaRepository : ITarefaRepository
         _context = context;
     }
 
+    public Task<List<TarefaEntitie>> ListarTodasAsync() =>
+    _context.Tarefas
+        .Include(t => t.Projeto)
+        .OrderBy(t => t.Projeto.Nome)
+        .ToListAsync();
+
     public Task<List<TarefaEntitie>> ListarPorProjetoAsync(int projetoId) =>
         _context.Tarefas
             .Where(t => t.ProjetoId == projetoId)
             .OrderBy(t => t.Prioridade)
             .ToListAsync();
+
+    public Task<List<TarefaEntitie>> ListarExcluidasAsync() =>
+    _context.Tarefas
+        .IgnoreQueryFilters()
+        .Include(t => t.Projeto)
+        .Where(t => t.DataExcluido != null)
+        .OrderByDescending(t => t.DataExcluido)
+        .ToListAsync();
+
+    public Task<TarefaEntitie?> ObterExcluidaPorIdAsync(int id) =>
+        _context.Tarefas
+            .IgnoreQueryFilters()
+            .Include(t => t.Projeto)
+            .FirstOrDefaultAsync(t => t.Id == id && t.DataExcluido != null);
+
+    public void Remover(TarefaEntitie tarefa) => _context.Tarefas.Remove(tarefa);
 
     public Task<TarefaEntitie?> ObterPorIdAsync(int id) =>
         _context.Tarefas

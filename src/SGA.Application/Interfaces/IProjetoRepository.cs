@@ -11,4 +11,5 @@ public interface IProjetoRepository
     Task<List<ProjetoEntitie>> ListarExcluidosAsync();
     Task<ProjetoEntitie?> ObterExcluidoPorIdAsync(int id);
     Task<bool> ExisteNomeAsync(string nome, int? ignorarId = null);
+    void Remover(ProjetoEntitie projeto);
 }

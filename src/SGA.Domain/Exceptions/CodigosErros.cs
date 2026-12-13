@@ -27,6 +27,8 @@ public static class CodigosErro
     public const string TarefaNaoEncontrada = "TAREFA_NAO_ENCONTRADA";
     public const string TarefaJaExcluida = "TAREFA_JA_EXCLUIDA";
     public const string TarefaMovimentoInvalido = "TAREFA_MOVIMENTO_INVALIDO";
+    public const string TarefaExcluidaNaoEncontrada = "TAREFA_EXCLUIDA_NAO_ENCONTRADA";
+    public const string TarefaProjetoExcluido = "TAREFA_PROJETO_EXCLUIDO";
 
     // Etiqueta (fase 2)
     public const string EtiquetaNomeObrigatorio = "ETIQUETA_NOME_OBRIGATORIO";
