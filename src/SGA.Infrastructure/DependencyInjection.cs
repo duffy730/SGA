@@ -13,7 +13,9 @@ public static class DependencyInjection
         this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<SgaDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("Sga")));
+            options.UseSqlite(
+                configuration.GetConnectionString("Sga"),
+                sqlite => sqlite.MigrationsAssembly("SGA.Infrastructure")));
 
         services.AddScoped<IProjetoRepository, ProjetoRepository>();
         services.AddScoped<ITarefaRepository, TarefaRepository>();

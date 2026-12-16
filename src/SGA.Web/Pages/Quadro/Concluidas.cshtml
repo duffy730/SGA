@@ -1,0 +1,99 @@
+﻿@page
+@model SGA.Web.Pages.Quadro.ConcluidasModel
+@using static SGA.Domain.Enums.Enumerators
+@{
+    ViewData["Title"] = "Concluídas - " + Model.Projeto.Nome;
+}
+
+<div class="sga-breadcrumb">
+    <a asp-page="/Index">Projetos</a><span class="sep">&rsaquo;</span>
+    <a asp-page="/Quadro/Index" asp-route-projetoId="@Model.ProjetoId">@Model.Projeto.Nome</a><span class="sep">&rsaquo;</span>Concluídas
+</div>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+        <h1 class="sga-proj-title">Concluídas</h1>
+        <span class="sga-count">@Model.Concluidas.Count</span>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-info">@Model.Mensagem</div>
+}
+
+@if (!Model.Concluidas.Any())
+{
+    <div class="sga-empty">
+        <i class="bi bi-check2-circle fs-1"></i>
+        <p class="mt-2 mb-3">Nenhuma tarefa concluída ainda.</p>
+        <a class="btn btn-sga" asp-page="/Quadro/Index" asp-route-projetoId="@Model.ProjetoId">Voltar ao quadro</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var t in Model.Concluidas)
+        {
+            var (prioClasse, prioTexto) = t.Prioridade switch
+            {
+                PrioridadeTarefa.Alta => ("alta", "Alta"),
+                PrioridadeTarefa.Media => ("media", "Média"),
+                _ => ("baixa", "Baixa")
+            };
+
+            <div class="col-md-6 col-lg-4">
+                <div class="sga-task tarefa-item h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-4 gap-2">
+                        <h3 class="sga-task-title">@t.Titulo</h3>
+                        <span class="sga-prio @prioClasse">@prioTexto</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(t.Descricao))
+                    {
+                        <p class="sga-task-desc">@t.Descricao</p>
+                    }
+                    else
+                    {
+                        <div class="mb-2"></div>
+                    }
+
+                    @if (t.DataConcluida.HasValue)
+                    {
+                        <div class="sga-task-date mb-2">
+                            <i class="bi bi-check2 me-1"></i>Concluída em @t.DataConcluida.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </div>
+                    }
+
+                    <div class="sga-task-actions">
+                        <form method="post" asp-page-handler="Reabrir"
+                              asp-route-projetoId="@Model.ProjetoId" asp-route-id="@t.Id"
+                              asp-route-status="@StatusTarefa.Backlog">
+                            <button class="sga-move"><i class="bi bi-arrow-left me-1"></i>Backlog</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reabrir"
+                              asp-route-projetoId="@Model.ProjetoId" asp-route-id="@t.Id"
+                              asp-route-status="@StatusTarefa.EmAndamento">
+                            <button class="sga-move"><i class="bi bi-arrow-left me-1"></i>Em progresso</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        const busca = document.getElementById('busca');
+        if (busca) {
+            busca.placeholder = 'Buscar tarefas...';
+            busca.addEventListener('input', e => {
+                const termo = e.target.value.toLowerCase();
+                document.querySelectorAll('.col-md-6').forEach(el => {
+                    el.style.display = el.textContent.toLowerCase().includes(termo) ? '' : 'none';
+                });
+            });
+        }
+    </script>
+}

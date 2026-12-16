@@ -7,7 +7,7 @@ namespace SGA.Domain.Entities;
 public class ProjetoEntitie
 {
     public int Id { get; set; }
-    public string Nome { get; set; }
+    public string Nome { get; set; } = string.Empty;
     public string? Descricao { get; private set; }
     public string? UrlRepositorio { get; private set; }
     public string? Stack { get; private set; }
