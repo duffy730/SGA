@@ -1,0 +1,205 @@
+﻿@page
+@model SGA.Web.Pages.LixeiraModel
+@using static SGA.Domain.Enums.Enumerators
+@{
+    ViewData["Title"] = "Lixeira";
+    var l = Model.Lixeira;
+
+    string Ha(DateTime? utc)
+    {
+        if (!utc.HasValue) return "";
+        var d = DateTime.UtcNow - utc.Value;
+        if (d.TotalMinutes < 1) return "agora";
+        if (d.TotalHours < 1) return $"há {(int)d.TotalMinutes} min";
+        if (d.TotalDays < 1) return $"há {(int)d.TotalHours} h";
+        var dias = (int)d.TotalDays;
+        return dias == 1 ? "há 1 dia" : $"há {dias} dias";
+    }
+}
+
+<div class="sga-breadcrumb">
+    <a asp-page="/Index">Projetos</a><span class="sep">&rsaquo;</span>Lixeira
+</div>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+        <h1 class="sga-title">Lixeira <span class="sga-pill align-middle fs-6">@l.Total itens</span></h1>
+        <div class="sga-subtitle mt-1">
+            Restaure ou exclua definitivamente projetos e tarefas. Itens na lixeira podem ser restaurados a qualquer momento.
+        </div>
+    </div>
+
+    @if (l.Total > 0)
+    {
+        <form method="post" asp-page-handler="Esvaziar"
+              data-confirmar
+              data-mensagem="Esta ação apaga todas as tarefas na lixeira do banco de dados e não pode ser desfeita."
+              data-botao="Sim, excluir definitivamente" );">
+            <button class="btn btn-esvaziar"><i class="bi bi-trash3 me-1"></i> Esvaziar lixeira</button>
+        </form>
+    }
+</div>
+
+<hr class="sga-divider" />
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-info">@Model.Mensagem</div>
+}
+
+@if (l.Total == 0)
+{
+    <div class="sga-empty">
+        <i class="bi bi-trash3 fs-1"></i>
+        <p class="mt-2 mb-0">A lixeira está vazia.</p>
+    </div>
+}
+else
+{
+    <!-- Projetos excluídos -->
+    <section class="sga-panel">
+        <div class="sga-panel-head">
+            <h2>Projetos excluídos <span class="sga-count">@l.Projetos.Count</span></h2>
+            <p>Excluir um projeto definitivamente apaga também as tarefas dele.</p>
+        </div>
+        <div class="sga-panel-body">
+            @if (!l.Projetos.Any())
+            {
+                <div class="sga-col-empty">Nenhum projeto excluído.</div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var p in l.Projetos)
+                    {
+                        var (classe, texto) = p.Status switch
+                        {
+                            StatusProjeto.EmAndamento => ("andamento", "Em andamento"),
+                            StatusProjeto.Pausado => ("pausado", "Pausado"),
+                            _ => ("concluido", "Concluído")
+                        };
+                        var tags = (p.Stack ?? "")
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+                        <div class="col-lg-6 lixeira-item">
+                            <div class="sga-mini-card">
+                                <h3>@p.Nome</h3>
+                                <div><span class="sga-status @classe mt-0">@texto</span></div>
+                                <div class="sga-subtitle small">
+                                    Excluído em @p.ExcluidoEm?.ToLocalTime().ToString("dd/MM/yyyy") (@Ha(p.ExcluidoEm))
+                                </div>
+
+                                <div class="sga-mini-actions">
+                                    <div class="sga-tags">
+                                        @foreach (var t in tags)
+                                        {
+                                            <span class="sga-tag">@t</span>
+                                        }
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <form method="post" asp-page-handler="RestaurarProjeto" asp-route-id="@p.Id">
+                                            <button class="btn-restaurar"><i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="ExcluirProjeto" asp-route-id="@p.Id"
+                                              data-confirmar
+                                              data-mensagem="Esta ação apaga “@p.Nome” do banco de dados e não pode ser desfeita."
+                                              data-botao="Sim, excluir definitivamente" );">
+                                            <button class="btn-perigo"><i class="bi bi-trash3 me-1"></i>Excluir permanentemente</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Tarefas excluídas -->
+    <section class="sga-panel">
+        <div class="sga-panel-head">
+            <h2>Tarefas excluídas <span class="sga-count">@l.Tarefas.Count</span></h2>
+            <p>Tarefas excluídas individualmente. Restaure para devolvê-las ao quadro, no mesmo status em que estavam.</p>
+        </div>
+
+        @if (!l.Tarefas.Any())
+        {
+            <div class="sga-panel-body"><div class="sga-col-empty">Nenhuma tarefa excluída.</div></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="sga-table">
+                    <thead>
+                        <tr>
+                            <th>Tarefa</th>
+                            <th>Projeto</th>
+                            <th>Prioridade</th>
+                            <th>Excluída</th>
+                            <th class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var t in l.Tarefas)
+                        {
+                            var (prioClasse, prioTexto) = t.Prioridade switch
+                            {
+                                PrioridadeTarefa.Alta => ("alta", "Alta"),
+                                PrioridadeTarefa.Media => ("media", "Média"),
+                                _ => ("baixa", "Baixa")
+                            };
+
+                            <tr class="lixeira-item">
+                                <td>
+                                    @t.Titulo
+                                    <span class="sga-id ms-1">#@t.Id.ToString("D6")</span>
+                                </td>
+                                <td>
+                                    @t.ProjetoNome
+                                    @if (t.ProjetoExcluido)
+                                    {
+                                        <div class="sga-warn"><i class="bi bi-exclamation-triangle me-1"></i>projeto na lixeira</div>
+                                    }
+                                </td>
+                                <td><span class="sga-prio @prioClasse">@prioTexto</span></td>
+                                <td class="muted">Excluída @Ha(t.ExcluidoEm)</td>
+                                <td>
+                                    <div class="sga-table-actions">
+                                        <form method="post" asp-page-handler="RestaurarTarefa" asp-route-id="@t.Id">
+                                            <button class="btn-restaurar" disabled="@t.ProjetoExcluido"
+                                                    title="@(t.ProjetoExcluido ? "Restaure o projeto primeiro" : "Restaurar")">
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
+                                            </button>
+                                        </form>
+                                        <form method="post" asp-page-handler="ExcluirTarefa" asp-route-id="@t.Id"
+                                              data-confirmar
+                                              data-mensagem="Esta ação apaga esta tarefa do banco de dados e não pode ser desfeita."
+                                              data-botao="Sim, excluir definitivamente" );">
+                                            <button class="btn-perigo"><i class="bi bi-trash3 me-1"></i>Excluir definitivamente</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@section Scripts {
+    <script>
+        const busca = document.getElementById('busca');
+        if (busca) {
+            busca.placeholder = 'Buscar na lixeira...';
+            busca.addEventListener('input', e => {
+                const termo = e.target.value.toLowerCase();
+                document.querySelectorAll('.lixeira-item').forEach(el => {
+                    el.style.display = el.textContent.toLowerCase().includes(termo) ? '' : 'none';
+                });
+            });
+        }
+    </script>
+}

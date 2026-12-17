@@ -1,0 +1,160 @@
+﻿@{
+    var path = Context.Request.Path.Value ?? "";
+    var naLixeira = path.StartsWith("/Lixeira", StringComparison.OrdinalIgnoreCase);
+    var naTarefas = path.StartsWith("/Tarefas", StringComparison.OrdinalIgnoreCase);
+    var naProjetos = !naLixeira && !naTarefas;
+    var semBusca = ViewData["SemBusca"] is true;
+}
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SGA</title>
+    <link rel="icon" type="image/png" href="~/img/icon.png" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <header class="sga-nav">
+        <div class="container-xl h-100 d-flex align-items-center gap-3">
+            <a class="sga-brand" asp-page="/Index">
+                <img src="~/img/icon.png" alt="SGA" class="sga-brand-img" />  SGA
+                <span class="sga-brand-sub d-none d-lg-block">Sistema de Gestão<br />de Atividades</span>
+            </a>
+
+            <nav class="d-flex gap-1 mx-auto">
+                <a class="sga-link @(naProjetos ? "active" : "")" asp-page="/Index">
+                    <i class="bi bi-folder"></i><span class="d-none d-sm-inline">Projetos</span>
+                </a>
+                <a class="sga-link @(naTarefas ? "active" : "")" asp-page="/Tarefas/Index">
+                    <i class="bi bi-list-check"></i><span class="d-none d-sm-inline">Tarefas</span>
+                </a>
+                <a class="sga-link @(naLixeira ? "active" : "")" asp-page="/Lixeira">
+                    <i class="bi bi-trash3"></i><span class="d-none d-sm-inline">Lixeira</span>
+                </a>
+            </nav>
+
+            @if (!semBusca)
+            {
+                <div class="sga-search d-none d-md-block">
+                    <i class="bi bi-search"></i>
+                    <input id="busca" type="search" class="form-control form-control-sm"
+                           placeholder="Buscar projetos..." autocomplete="off" />
+                    <kbd id="atalho" class="sga-kbd">Ctrl K</kbd>
+                </div>
+            }
+            else
+            {
+                <div class="sga-search-espaco d-none d-md-block"></div>
+            }
+
+            <button type="button" id="btnSair" class="sga-link border-0 bg-transparent" title="Encerrar o SGA">
+                <i class="bi bi-power"></i><span class="d-none d-lg-inline">Sair</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container-xl py-4">
+        @RenderBody()
+    </main>
+
+    <partial name="_ModalConfirmar" />
+    <partial name="_ModalSair" />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+    <script>
+        // Atalho da busca: Ctrl+K (Windows/Linux) ou ⌘K (Mac); Esc limpa
+        (function () {
+            const busca = document.getElementById('busca');
+            if (!busca) return;
+
+            const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+            document.getElementById('atalho').textContent = mac ? '⌘K' : 'Ctrl K';
+
+            document.addEventListener('keydown', e => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    busca.focus();
+                    busca.select();
+                } else if (e.key === 'Escape' && document.activeElement === busca) {
+                    busca.value = '';
+                    busca.dispatchEvent(new Event('input'));
+                    busca.blur();
+                }
+            });
+
+            busca.addEventListener('input', () =>
+                document.getElementById('atalho').style.display = busca.value ? 'none' : '');
+        })();
+    </script>
+    <script>
+        // Qualquer <form data-confirmar> pede confirmação no modal antes de enviar
+        (function () {
+            const el = document.getElementById('modalConfirmar');
+            if (!el) return;
+
+            const modal = bootstrap.Modal.getOrCreateInstance(el);
+            const titulo = document.getElementById('confirmarTitulo');
+            const texto = document.getElementById('confirmarTexto');
+            const aviso = document.getElementById('confirmarAviso');
+            const ok = document.getElementById('confirmarOk');
+            let alvo = null;
+
+            document.addEventListener('submit', e => {
+                const form = e.target;
+                if (!form.matches('form[data-confirmar]')) return;
+
+                e.preventDefault();
+                alvo = form;
+
+                titulo.textContent = form.dataset.titulo || 'Excluir?';
+                texto.textContent = form.dataset.mensagem || '';
+                ok.textContent = form.dataset.botao || 'Sim, excluir';
+
+                const msgAviso = form.dataset.aviso;
+                aviso.textContent = msgAviso || '';
+                aviso.classList.toggle('d-none', !msgAviso);
+
+                modal.show();
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            const botao = document.getElementById('btnSair');
+            const el = document.getElementById('modalSair');
+            if (!botao || !el) return;
+
+            const modal = bootstrap.Modal.getOrCreateInstance(el);
+            const ok = document.getElementById('sairOk');
+            const cancelar = document.getElementById('sairCancelar');
+
+            botao.addEventListener('click', () => modal.show());
+
+            ok.addEventListener('click', async () => {
+                // Estado "encerrando": evita cliques repetidos
+                ok.disabled = true;
+                cancelar.disabled = true;
+                ok.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Encerrando...';
+
+                try {
+                    await fetch('/sistema/encerrar', { method: 'POST', headers: { 'X-SGA': '1' } });
+                } catch { /* o servidor pode fechar a conexão antes de responder */ }
+
+                modal.hide();
+                document.body.insertAdjacentHTML('beforeend',
+                    '<div class="sga-encerrado">' +
+                    '<i class="bi bi-power"></i>' +
+                    '<h1>SGA encerrado</h1>' +
+                    '<div>Pode fechar esta aba. Para voltar, abra o SGA pelo atalho.</div>' +
+                    '</div>');
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

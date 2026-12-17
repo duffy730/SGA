@@ -1,0 +1,175 @@
+﻿{
+  // Projetos
+  "PROJETO_NOME_OBRIGATORIO": {
+    "mensagem": "O nome do projeto é obrigatório.",
+    "status": 400
+  },
+  "PROJETO_NOME_MUITO_LONGO": {
+    "mensagem": "O nome do projeto deve ter no máximo 100 caracteres.",
+    "status": 400
+  },
+  "PROJETO_NOME_DUPLICADO": {
+    "mensagem": "Já existe um projeto com esse nome.",
+    "status": 409
+  },
+  "PROJETO_DESCRICAO_MUITO_LONGA": {
+    "mensagem": "A descrição do projeto deve ter no máximo 500 caracteres.",
+    "status": 400
+  },
+  "PROJETO_URL_INVALIDA": {
+    "mensagem": "A URL do repositório é inválida. Use um link http ou https.",
+    "status": 400
+  },
+  "PROJETO_STACK_MUITO_LONGA": {
+    "mensagem": "A stack deve ter no máximo 200 caracteres.",
+    "status": 400
+  },
+  "PROJETO_STATUS_INVALIDO": {
+    "mensagem": "O status informado para o projeto é inválido.",
+    "status": 400
+  },
+  "PROJETO_NAO_ENCONTRADO": {
+    "mensagem": "Projeto não encontrado.",
+    "status": 404
+  },
+  "PROJETO_EXCLUIDO_NAO_ENCONTRADO": {
+    "mensagem": "Projeto excluído não encontrado na lixeira.",
+    "status": 404
+  },
+  "PROJETO_JA_EXCLUIDO": {
+    "mensagem": "Este projeto já está na lixeira.",
+    "status": 409
+  },
+  "PROJETO_NAO_ESTA_EXCLUIDO": {
+    "mensagem": "Este projeto não está na lixeira, então não há o que restaurar.",
+    "status": 409
+  },
+  "PROJETO_CONCLUIDO_COM_TAREFAS_ABERTAS": {
+    "mensagem": "Não é possível concluir o projeto: ainda há tarefas em aberto. (regra futura)",
+    "status": 409
+  },
+  "PROJETO_CONCLUIDO_NAO_ACEITA_TAREFAS": {
+    "mensagem": "Projeto concluído não aceita novas tarefas. Reabra o projeto primeiro. (regra futura)",
+    "status": 409
+  },
+
+  // Tarefas
+  "TAREFA_TITULO_OBRIGATORIO": {
+    "mensagem": "O título da tarefa é obrigatório.",
+    "status": 400
+  },
+  "TAREFA_TITULO_MUITO_LONGO": {
+    "mensagem": "O título da tarefa deve ter no máximo 150 caracteres.",
+    "status": 400
+  },
+  "TAREFA_DESCRICAO_MUITO_LONGA": {
+    "mensagem": "A descrição da tarefa deve ter no máximo 2000 caracteres.",
+    "status": 400
+  },
+  "TAREFA_PRIORIDADE_INVALIDA": {
+    "mensagem": "A prioridade informada é inválida.",
+    "status": 400
+  },
+  "TAREFA_STATUS_INVALIDO": {
+    "mensagem": "O status informado para a tarefa é inválido.",
+    "status": 400
+  },
+  "TAREFA_PROJETO_OBRIGATORIO": {
+    "mensagem": "A tarefa precisa estar vinculada a um projeto.",
+    "status": 400
+  },
+  "TAREFA_NAO_ENCONTRADA": {
+    "mensagem": "Tarefa não encontrada.",
+    "status": 404
+  },
+  "TAREFA_JA_EXCLUIDA": {
+    "mensagem": "Esta tarefa já foi excluída.",
+    "status": 409
+  },
+  "TAREFA_MOVIMENTO_INVALIDO": {
+    "mensagem": "Não é possível mover a tarefa para esta coluna. (regra futura)",
+    "status": 409
+  },
+  "TAREFA_EXCLUIDA_NAO_ENCONTRADA": {
+    "mensagem": "Tarefa não encontrada na lixeira.",
+    "status": 404
+  },
+  "TAREFA_PROJETO_EXCLUIDO": {
+    "mensagem": "O projeto desta tarefa está na lixeira. Restaure o projeto primeiro.",
+    "status": 409
+  },
+
+  // Etiquetas (fase 2)
+  "ETIQUETA_NOME_OBRIGATORIO": {
+    "mensagem": "O nome da etiqueta é obrigatório. (fase 2)",
+    "status": 400
+  },
+  "ETIQUETA_NOME_DUPLICADO": {
+    "mensagem": "Já existe uma etiqueta com esse nome. (fase 2)",
+    "status": 409
+  },
+  "ETIQUETA_COR_INVALIDA": {
+    "mensagem": "A cor da etiqueta é inválida. Use o formato #RRGGBB. (fase 2)",
+    "status": 400
+  },
+  "ETIQUETA_NAO_ENCONTRADA": {
+    "mensagem": "Etiqueta não encontrada. (fase 2)",
+    "status": 404
+  },
+  "ETIQUETA_JA_VINCULADA": {
+    "mensagem": "Esta etiqueta já está vinculada à tarefa. (fase 2)",
+    "status": 409
+  },
+
+  // Notas técnicas (fase 2)
+  "NOTA_CONTEUDO_OBRIGATORIO": {
+    "mensagem": "O conteúdo da nota é obrigatório. (fase 2)",
+    "status": 400
+  },
+  "NOTA_TIPO_INVALIDO": {
+    "mensagem": "O tipo da nota é inválido. (fase 2)",
+    "status": 400
+  },
+  "NOTA_NAO_ENCONTRADA": {
+    "mensagem": "Nota técnica não encontrada. (fase 2)",
+    "status": 404
+  },
+  "NOTA_TAREFA_OBRIGATORIA": {
+    "mensagem": "A nota precisa estar vinculada a uma tarefa. (fase 2)",
+    "status": 400
+  },
+
+  // Erros gerais
+  "DADOS_INVALIDOS": {
+    "mensagem": "Os dados enviados são inválidos. Revise os campos e tente novamente.",
+    "status": 400
+  },
+  "REQUISICAO_INVALIDA": {
+    "mensagem": "A requisição está malformada.",
+    "status": 400
+  },
+  "ID_INVALIDO": {
+    "mensagem": "O identificador informado é inválido.",
+    "status": 400
+  },
+
+  // Erros de banco de dados
+  "BANCO_ERRO_AO_SALVAR": {
+    "mensagem": "Não foi possível salvar os dados. Tente novamente.",
+    "status": 500
+  },
+  "BANCO_CONFLITO_CONCORRENCIA": {
+    "mensagem": "Este registro foi alterado em outro lugar. Recarregue a página e tente de novo.",
+    "status": 409
+  },
+  "BANCO_INDISPONIVEL": {
+    "mensagem": "Não foi possível acessar o banco de dados (sga.db). Verifique se o arquivo existe e não está bloqueado.",
+    "status": 503
+  },
+
+  // Erros inesperados
+  "ERRO_INESPERADO": {
+    "mensagem": "Ocorreu um erro inesperado.",
+    "status": 500
+  }
+}

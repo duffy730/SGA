@@ -1,0 +1,283 @@
+﻿@page
+@model IndexModel
+@using static SGA.Domain.Enums.Enumerators
+@{
+    ViewData["Title"] = "Projetos";
+
+    string Aba(string? filtro) => (Model.Filtro ?? "") == (filtro ?? "") ? "sga-tab active" : "sga-tab";
+
+    string NomeStatus(StatusProjeto s) => s switch
+    {
+        StatusProjeto.EmAndamento => "Em andamento",
+        StatusProjeto.Pausado => "Pausado",
+        _ => "Concluído"
+    };
+
+    string Tempo(DateTime utc)
+    {
+        var d = DateTime.UtcNow - utc;
+        if (d.TotalMinutes < 1) return "agora";
+        if (d.TotalHours < 1) return $"há {(int)d.TotalMinutes} min";
+        if (d.TotalDays < 1) return $"há {(int)d.TotalHours} h";
+        if (d.TotalDays < 30) return $"há {(int)d.TotalDays} dia(s)";
+        if (d.TotalDays < 365) return $"há {(int)(d.TotalDays / 30)} mês(es)";
+        return $"há {(int)(d.TotalDays / 365)} ano(s)";
+    }
+}
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-info">@Model.Mensagem</div>
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <div class="sga-tabs">
+        <a class="@Aba(null)" asp-page="/Index">Todos</a>
+        <a class="@Aba("andamento")" asp-page="/Index" asp-route-filtro="andamento">Em andamento</a>
+        <a class="@Aba("concluidos")" asp-page="/Index" asp-route-filtro="concluidos">Concluídos</a>
+        <a class="@Aba("pausados")" asp-page="/Index" asp-route-filtro="pausados">Pausados</a>
+    </div>
+
+    <div class="sga-toggle-prim">
+        <div class="sga-toggle">
+            <button type="button" id="btnGrade" class="active" title="Grade"><i class="bi bi-grid"></i></button>
+            <button type="button" id="btnLista" title="Lista"><i class="bi bi-list-ul"></i></button>
+        </div>
+
+        <button type="button" class="btn btn-sga" data-novo title="Novo projeto">
+            <i class="bi bi-plus-lg"></i>
+        </button>
+    </div>
+</div>
+
+@if (!Model.Projetos.Any())
+{
+    <div class="sga-empty">
+        <i class="bi bi-folder2-open fs-1"></i>
+        <p class="mt-2 mb-3">Nenhum projeto encontrado.</p>
+        <a class="btn btn-sga" asp-page="/Projetos/Criar">Criar o primeiro projeto</a>
+    </div>
+}
+else
+{
+    <div id="projetos" class="row g-3">
+        @foreach (var p in Model.Projetos)
+        {
+            var classe = p.Status switch
+            {
+                StatusProjeto.EmAndamento => "andamento",
+                StatusProjeto.Pausado => "pausado",
+                _ => "concluido"
+            };
+
+            var tags = (p.Stack ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            string? aviso = p.TotalTarefas switch
+            {
+                0 => null,
+                1 => "O projeto e a sua tarefa associada serão enviados para a Lixeira.",
+                _ => $"O projeto e todas as suas {p.TotalTarefas} tarefas associadas serão enviados para a Lixeira."
+            };
+
+            <div class="col-md-6 col-lg-4 projeto-item">
+                <div class="sga-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2>
+                            <a class="stretched-link" asp-page="/Quadro/Index"
+                               asp-route-projetoId="@p.Id">@p.Nome</a>
+                        </h2>
+
+                        <div class="dropdown sga-menu">
+                            <button class="btn btn-sm" data-bs-toggle="dropdown" aria-label="Ações">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <button type="button" class="dropdown-item" data-editar
+                                            data-id="@p.Id" data-nome="@p.Nome" data-descricao="@p.Descricao"
+                                            data-url="@p.UrlRepositorio" data-stack="@p.Stack" data-status="@p.Status">
+                                        <i class="bi bi-pencil me-2"></i>Editar
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form method="post" asp-page-handler="Excluir" asp-route-id="@p.Id"
+                                          asp-route-filtro="@Model.Filtro"
+                                          data-confirmar
+                                          data-titulo="Excluir projeto?"
+                                          data-mensagem="Essa ação moverá o projeto “@p.Nome” para a Lixeira. Você poderá restaurá-lo mais tarde a partir da seção Lixeira ou excluí-lo permanentemente."
+                                          data-aviso="@aviso"
+                                          data-botao="Sim, mover para a Lixeira">
+                                        <button class="dropdown-item text-danger">
+                                            <i class="bi bi-trash3 me-2"></i>Excluir
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div><span class="sga-status @classe">@NomeStatus(p.Status)</span></div>
+
+                    <p class="sga-desc">@(string.IsNullOrWhiteSpace(p.Descricao) ? "Sem descrição." : p.Descricao)</p>
+
+                    <div class="sga-tags">
+                        @foreach (var t in tags)
+                        {
+                            <span class="sga-tag">@t</span>
+                        }
+                    </div>
+
+                    <div class="sga-card-footer">
+                        @if (!string.IsNullOrEmpty(p.UrlRepositorio))
+                        {
+                            <a href="@p.UrlRepositorio" target="_blank" rel="noopener">
+                                <i class="bi bi-github me-1"></i>@p.UrlRepositorio.Replace("https://", "").Replace("http://", "")
+                            </a>
+                        }
+                        else
+                        {
+                            <span>Sem repositório</span>
+                        }
+                        <span class="text-nowrap">Criado @Tempo(p.DataCriado)</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<!-- Modal: novo / editar projeto -->
+<div class="modal fade" id="modalProjeto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" asp-page-handler="Salvar" asp-route-filtro="@Model.Filtro" class="modal-content sga-modal">
+            <input type="hidden" asp-for="Form.Id" />
+
+            <div class="modal-header align-items-start">
+                <div>
+                    <h2 class="modal-title h5" id="modalTitulo">Novo projeto</h2>
+                    <div class="small text-muted mt-1" id="modalSubtitulo"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Form.Nome" class="form-label">Nome do projeto<span class="sga-obrig">* obrigatório</span></label>
+                    <input asp-for="Form.Nome" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Form.Nome" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Form.Descricao" class="form-label">Descrição</label>
+                    <textarea asp-for="Form.Descricao" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Form.Descricao" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Form.UrlRepositorio" class="form-label">URL do repositório</label>
+                    <input asp-for="Form.UrlRepositorio" class="form-control" placeholder="https://github.com/usuario/projeto" />
+                    <span asp-validation-for="Form.UrlRepositorio" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Form.Stack" class="form-label">Stack de desenvolvimento</label>
+                    <div class="form-text mt-0 mb-1">ex.: C#, .NET 10, SQL Server (separe por vírgula)</div>
+                    <input asp-for="Form.Stack" class="form-control" />
+                    <span asp-validation-for="Form.Stack" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-1" id="campoStatus">
+                    <label asp-for="Form.Status" class="form-label">Status do projeto</label>
+                    <select asp-for="Form.Status" class="form-select">
+                        @foreach (var s in Enum.GetValues<StatusProjeto>())
+                        {
+                            <option value="@s">@NomeStatus(s)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-sga" id="modalBotao">Criar projeto</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const lista = document.getElementById('projetos');
+        const btnGrade = document.getElementById('btnGrade');
+        const btnLista = document.getElementById('btnLista');
+
+        function modo(m) {
+            lista?.classList.toggle('projetos-list', m === 'lista');
+            btnGrade.classList.toggle('active', m === 'grade');
+            btnLista.classList.toggle('active', m === 'lista');
+            localStorage.setItem('sga-modo', m);
+        }
+        btnGrade.addEventListener('click', () => modo('grade'));
+        btnLista.addEventListener('click', () => modo('lista'));
+        modo(localStorage.getItem('sga-modo') || 'grade');
+
+        document.getElementById('busca')?.addEventListener('input', e => {
+            const termo = e.target.value.toLowerCase();
+            document.querySelectorAll('.projeto-item').forEach(el => {
+                el.style.display = el.textContent.toLowerCase().includes(termo) ? '' : 'none';
+            });
+        });
+
+        // Modal único: novo / editar
+        const modalProjeto = document.getElementById('modalProjeto');
+        const formProjeto = modalProjeto.querySelector('form');
+        const campo = n => formProjeto.querySelector(`[name="Form.${n}"]`);
+
+        // Ajusta título, botão e campo Status conforme o Id (0 = novo)
+        function prepararModal() {
+            const novo = !campo('Id').value || campo('Id').value === '0';
+            document.getElementById('modalTitulo').textContent = novo ? 'Novo projeto' : 'Editar projeto';
+            document.getElementById('modalSubtitulo').textContent = novo
+                ? 'Cadastre um projeto e a stack de desenvolvimento.'
+                : 'Atualize as informações do projeto e a stack de desenvolvimento.';
+            document.getElementById('modalBotao').textContent = novo ? 'Criar projeto' : 'Salvar alterações';
+            document.getElementById('campoStatus').classList.toggle('d-none', novo);
+        }
+
+        modalProjeto.addEventListener('show.bs.modal', prepararModal);
+        modalProjeto.addEventListener('shown.bs.modal', () => campo('Nome').focus());
+
+        // Novo: limpa o formulário
+        document.querySelectorAll('[data-novo]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                campo('Id').value = 0;
+                ['Nome', 'Descricao', 'UrlRepositorio', 'Stack'].forEach(n => campo(n).value = '');
+                formProjeto.querySelectorAll('.text-danger, .alert-danger').forEach(e => e.textContent = '');
+                bootstrap.Modal.getOrCreateInstance(modalProjeto).show();
+            });
+        });
+
+        // Editar: preenche com os dados do card
+        document.querySelectorAll('[data-editar]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                campo('Id').value = btn.dataset.id;
+                campo('Nome').value = btn.dataset.nome || '';
+                campo('Descricao').value = btn.dataset.descricao || '';
+                campo('UrlRepositorio').value = btn.dataset.url || '';
+                campo('Stack').value = btn.dataset.stack || '';
+                campo('Status').value = btn.dataset.status;
+                formProjeto.querySelectorAll('.text-danger, .alert-danger').forEach(e => e.textContent = '');
+                bootstrap.Modal.getOrCreateInstance(modalProjeto).show();
+            });
+        });
+
+        @if (Model.AbrirModal)
+            {
+                <text>bootstrap.Modal.getOrCreateInstance(modalProjeto).show(); </text>
+        }
+    </script>
+}

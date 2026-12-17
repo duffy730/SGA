@@ -1,0 +1,227 @@
+﻿@page
+@model SGA.Web.Pages.Quadro.IndexModel
+@using static SGA.Domain.Enums.Enumerators
+@{
+    ViewData["Title"] = Model.Projeto.Nome;
+
+    var colunas = new[]
+    {
+        (Status: StatusTarefa.Backlog, Titulo: "Backlog", Dot: "backlog"),
+        (Status: StatusTarefa.EmAndamento, Titulo: "Em progresso", Dot: "progresso"),
+        (Status: StatusTarefa.Concluida, Titulo: "Concluída", Dot: "concluida")
+    };
+
+    // O quadro mostra só estas duas colunas
+    var visiveis = colunas.Where(c => c.Status != StatusTarefa.Concluida).ToList();
+
+    var (statusClasse, statusTexto) = Model.Projeto.Status switch
+    {
+        StatusProjeto.EmAndamento => ("andamento", "Em andamento"),
+        StatusProjeto.Pausado => ("pausado", "Pausado"),
+        _ => ("concluido", "Concluído")
+    };
+
+    var stack = (Model.Projeto.Stack ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    var total = Model.Tarefas.Count;
+    var feitas = Model.Tarefas.Count(t => t.Status == StatusTarefa.Concluida);
+
+    string Resumo(string? texto, int max = 80)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return "";
+        texto = texto.Trim();
+        return texto.Length <= max ? texto : texto[..max].TrimEnd() + "…";
+    }
+}
+
+<div class="sga-breadcrumb">
+    <a asp-page="/Index">Projetos</a><span class="sep">&rsaquo;</span>@Model.Projeto.Nome
+</div>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+        <h1 class="sga-proj-title">@Model.Projeto.Nome</h1>
+        <span class="sga-status @statusClasse mt-0">@statusTexto</span>
+    </div>
+
+    <div class="d-flex align-items-center flex-wrap gap-2">
+        @foreach (var s in stack)
+        {
+            <span class="sga-meta-chip">@s</span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Projeto.UrlRepositorio))
+        {
+            <a class="sga-meta-link" href="@Model.Projeto.UrlRepositorio" target="_blank" rel="noopener">
+                <i class="bi bi-github border border-dark rounded p-2"></i>
+            </a>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Mensagem))
+{
+    <div class="alert alert-warning">@Model.Mensagem</div>
+}
+
+<div class="sga-toolbar mb-4">
+    <div class="resumo">@feitas de @total tarefa(s) concluída(s)</div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#modalTarefa">
+            <i class="bi bi-plus-lg"></i>
+        </button>
+        <a class="btn btn-ghost" asp-page="/Quadro/Concluidas" asp-route-projetoId="@Model.ProjetoId">
+            <i class="bi bi-check2-circle"></i>
+        </a>
+    </div>
+</div>
+
+<div id="quadro" class="row g-3">
+    @foreach (var col in visiveis)
+    {
+        var tarefas = Model.Tarefas.Where(t => t.Status == col.Status).ToList();
+
+        <div class="col-lg-6">
+            <div class="sga-col">
+                <div class="sga-col-head">
+                    <div class="sga-col-title">
+                        <span class="sga-dot @col.Dot"></span>@col.Titulo
+                        <span class="sga-count">@tarefas.Count</span>
+                    </div>
+                    @if (col.Status == StatusTarefa.Backlog)
+                    {
+                        <button type="button" class="sga-trash" data-bs-toggle="modal"
+                                data-bs-target="#modalTarefa" title="Nova tarefa">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    }
+                </div>
+
+                <div class="sga-col-body">
+                    @if (!tarefas.Any())
+                    {
+                        <div class="sga-col-empty">Nenhuma tarefa aqui.</div>
+                    }
+
+                    @foreach (var t in tarefas)
+                    {
+                        var (prioClasse, prioTexto) = t.Prioridade switch
+                        {
+                            PrioridadeTarefa.Alta => ("alta", "Alta"),
+                            PrioridadeTarefa.Media => ("media", "Média"),
+                            _ => ("baixa", "Baixa")
+                        };
+
+                        <div class="sga-task tarefa-item">
+                            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                                <h3 class="sga-task-title">
+                                    <a class="stretched-link" asp-page="/Quadro/Tarefa"
+                                       asp-route-projetoId="@Model.ProjetoId" asp-route-id="@t.Id">@t.Titulo</a>
+                                </h3>
+                                <div>
+                                    <span class="sga-id">#@t.Id.ToString("D6")</span>
+                                    <span class="sga-prio @prioClasse">@prioTexto</span>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(t.Descricao))
+                            {
+                                <p class="sga-task-desc" title="@t.Descricao">@Resumo(t.Descricao)</p>
+                            }
+                            else
+                            {
+                                <div class="mb-2"></div>
+                            }
+
+                            <div class="sga-task-actions">
+                                @foreach (var destino in colunas.Where(c => c.Status != col.Status))
+                                {
+                                    <form method="post" asp-page-handler="Mover"
+                                          asp-route-projetoId="@Model.ProjetoId"
+                                          asp-route-id="@t.Id" asp-route-status="@destino.Status">
+                                        <button class="sga-move">
+                                            <i class="bi @(destino.Status > col.Status ? "bi-arrow-right" : "bi-arrow-left") me-1"></i>@destino.Titulo
+                                        </button>
+                                    </form>
+                                }
+
+                                <form method="post" asp-page-handler="Excluir" class="ms-auto"
+                                      asp-route-projetoId="@Model.ProjetoId" asp-route-id="@t.Id"
+                                      onsubmit="return confirm('Excluir esta tarefa?');">
+                                    <button class="sga-trash" title="Excluir"><i class="bi bi-trash3"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal: nova tarefa -->
+<div class="modal fade" id="modalTarefa" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="post" asp-page-handler="Criar" asp-route-projetoId="@Model.ProjetoId" class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5">Nova tarefa</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nova.Titulo" class="form-label" style="font-size: 14px">Título</label>
+                    <input asp-for="Nova.Titulo" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Nova.Titulo" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Nova.Descricao" class="form-label" style="font-size: 14px">Descrição</label>
+                    <textarea asp-for="Nova.Descricao" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Nova.Descricao" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-1">
+                    <label asp-for="Nova.Prioridade" class="form-label" style="font-size: 14px">Prioridade</label>
+                    <select asp-for="Nova.Prioridade" class="form-select">
+                        <option value="@PrioridadeTarefa.Baixa">Baixa</option>
+                        <option value="@PrioridadeTarefa.Media">Média</option>
+                        <option value="@PrioridadeTarefa.Alta">Alta</option>
+                    </select>
+                </div>
+                <div class="form-text" style="font-size: 12px">*A tarefa nova sempre começa no Backlog.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-sga">Criar tarefa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const modalEl = document.getElementById('modalTarefa');
+
+        modalEl.addEventListener('shown.bs.modal', () =>
+            modalEl.querySelector('input[name="Nova.Titulo"]').focus());
+
+        @if (Model.AbrirModal)
+            {
+                <text>new bootstrap.Modal(modalEl).show(); </text>
+        }
+
+                // A busca do topo filtra as tarefas
+                const busca = document.getElementById('busca');
+        if (busca) {
+            busca.placeholder = 'Buscar tarefas...';
+            busca.addEventListener('input', e => {
+                const termo = e.target.value.toLowerCase();
+                document.querySelectorAll('.tarefa-item').forEach(el => {
+                    el.style.display = el.textContent.toLowerCase().includes(termo) ? '' : 'none';
+                });
+            });
+        }
+    </script>
+}
