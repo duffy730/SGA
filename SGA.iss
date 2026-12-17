@@ -15,6 +15,8 @@ SolidCompression=yes
 UninstallDisplayName=SGA - Sistema de Gestão de Atividades
 CloseApplications=yes
 RestartApplications=no
+SetupIconFile=src\SGA.Web\icon.ico
+UninstallDisplayIcon={app}\SGA.Web.exe
 
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"

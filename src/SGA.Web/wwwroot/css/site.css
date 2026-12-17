@@ -1119,3 +1119,7 @@ select option[disabled] {
         font-size: 1.4rem;
         margin: 0;
     }
+
+.sga-brand-img {
+    width: 22px;
+}
