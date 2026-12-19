@@ -1,7 +1,7 @@
 
 [Setup]
 AppName=SGA
-AppVersion=1.1.1
+AppVersion=1.1.3
 DefaultDirName={autopf}\SGA
 DefaultGroupName=SGA
 DisableProgramGroupPage=yes
