@@ -8,6 +8,7 @@ public class ProjetoDTO
     public string Nome { get; set; } = string.Empty;
     public string? Descricao { get; set; }
     public string? UrlRepositorio { get; set; }
+    public string? UrlNotion { get; set; }
     public string? Stack { get; set; }
     public StatusProjeto Status { get; set; }
     public DateTime DataCriado { get; set; }

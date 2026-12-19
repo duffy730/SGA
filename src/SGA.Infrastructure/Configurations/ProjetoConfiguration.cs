@@ -16,6 +16,7 @@ public class ProjetoConfiguration : IEntityTypeConfiguration<ProjetoEntitie>
         builder.Property(p => p.Descricao).HasMaxLength(500);
         builder.Property(p => p.UrlRepositorio).HasMaxLength(300);
         builder.Property(p => p.Stack).HasMaxLength(200);
+        builder.Property(p => p.UrlNotion).HasMaxLength(300);
         builder.Property(p => p.Status).HasConversion<int>();
 
         builder.Ignore(p => p.Excluido);

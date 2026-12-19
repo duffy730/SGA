@@ -56,6 +56,12 @@
                 <i class="bi bi-github border border-dark rounded p-2"></i>
             </a>
         }
+        @if (!string.IsNullOrEmpty(Model.Projeto.UrlNotion))
+        {
+            <a class="sga-meta-link" href="@Model.Projeto.UrlNotion" target="_blank" rel="noopener">
+                <i class="bi bi-journal-bookmark-fill border border-dark rounded p-2"></i>
+            </a>
+        }
     </div>
 </div>
 

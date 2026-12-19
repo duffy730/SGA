@@ -16,6 +16,8 @@ public static class CodigosErro
     public const string ProjetoNaoEstaExcluido = "PROJETO_NAO_ESTA_EXCLUIDO";
     public const string ProjetoConcluidoComTarefasAbertas = "PROJETO_CONCLUIDO_COM_TAREFAS_ABERTAS";
     public const string ProjetoConcluidoNaoAceitaTarefas = "PROJETO_CONCLUIDO_NAO_ACEITA_TAREFAS";
+    public const string ProjetoNotionUrlInvalida = "PROJETO_NOTION_URL_INVALIDA";
+    public const string ProjetoNotionUrlMuitoLonga = "PROJETO_NOTION_URL_MUITO_LONGA";
 
     // Tarefa
     public const string TarefaTituloObrigatorio = "TAREFA_TITULO_OBRIGATORIO";

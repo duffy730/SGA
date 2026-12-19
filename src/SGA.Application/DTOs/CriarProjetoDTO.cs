@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using SGA.Application.Validation;
+using System.ComponentModel.DataAnnotations;
 
 namespace SGA.Application.DTOs;
 
@@ -16,4 +17,8 @@ public class CriarProjetoDTO
 
     [StringLength(200)]
     public string? Stack { get; set; }
+
+    [NotionUrl]
+    [StringLength(300)]
+    public string? UrlNotion { get; set; }
 }

@@ -24,7 +24,8 @@ public class ProjetoService
             Id = p.Id,
             Nome = p.Nome,
             Descricao = p.Descricao,
-            UrlRepositorio = p.UrlRepositorio, 
+            UrlRepositorio = p.UrlRepositorio,
+            UrlNotion = p.UrlNotion,
             Stack = p.Stack,
             Status = p.Status,
             DataCriado = p.DataCriado
@@ -42,6 +43,7 @@ public class ProjetoService
             Nome = projeto.Nome,
             Descricao = projeto.Descricao,
             UrlRepositorio = projeto.UrlRepositorio,
+            UrlNotion = projeto.UrlNotion,
             Stack = projeto.Stack,
             Status = projeto.Status,
             DataCriado = projeto.DataCriado
@@ -57,19 +59,21 @@ public class ProjetoService
             dto.Nome,
             dto.Descricao,
             dto.UrlRepositorio,
-            dto.Stack);
+            dto.Stack,
+            dto.UrlNotion);
 
         await _projetoRepository.AdicionarAsync(projeto);
         await _projetoRepository.SalvarAsync();
     }
 
     public async Task EditarAsync(int id, string nome, string? descricao,
-                              string? urlRepositorio, string? stack, StatusProjeto status)
+                              string? urlRepositorio, string? stack,
+                              string? urlNotion, StatusProjeto status)
     {
         var projeto = await _projetoRepository.ObterPorIdAsync(id)
             ?? throw new SgaException(CodigosErro.ProjetoNaoEncontrado);
 
-        projeto.Atualizar(nome, descricao, urlRepositorio, stack);
+        projeto.Atualizar(nome, descricao, urlRepositorio, stack, urlNotion);
         projeto.AlterarStatus(status);
 
         await _projetoRepository.SalvarAsync();
@@ -112,6 +116,7 @@ public class ProjetoService
             Nome = p.Nome,
             Descricao = p.Descricao,
             UrlRepositorio = p.UrlRepositorio,
+            UrlNotion = p.UrlNotion,
             Stack = p.Stack,
             Status = p.Status,
             DataCriado = p.DataCriado

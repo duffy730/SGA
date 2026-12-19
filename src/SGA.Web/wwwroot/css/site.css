@@ -1123,3 +1123,18 @@ select option[disabled] {
 .sga-brand-img {
     width: 22px;
 }
+
+.sga-links {
+    display: flex;
+    gap: .9rem;
+    min-width: 0;
+    align-items: center;
+}
+
+    .sga-links a.gh {
+        min-width: 0;
+    }
+
+    .sga-links a.nt {
+        flex-shrink: 0;
+    }

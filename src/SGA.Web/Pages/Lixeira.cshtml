@@ -21,27 +21,6 @@
     <a asp-page="/Index">Projetos</a><span class="sep">&rsaquo;</span>Lixeira
 </div>
 
-<div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-    <div>
-        <h1 class="sga-title">Lixeira <span class="sga-pill align-middle fs-6">@l.Total itens</span></h1>
-        <div class="sga-subtitle mt-1">
-            Restaure ou exclua definitivamente projetos e tarefas. Itens na lixeira podem ser restaurados a qualquer momento.
-        </div>
-    </div>
-
-    @if (l.Total > 0)
-    {
-        <form method="post" asp-page-handler="Esvaziar"
-              data-confirmar
-              data-mensagem="Esta ação apaga todas as tarefas na lixeira do banco de dados e não pode ser desfeita."
-              data-botao="Sim, excluir definitivamente" );">
-            <button class="btn btn-esvaziar"><i class="bi bi-trash3 me-1"></i> Esvaziar lixeira</button>
-        </form>
-    }
-</div>
-
-<hr class="sga-divider" />
-
 @if (!string.IsNullOrEmpty(Model.Mensagem))
 {
     <div class="alert alert-info">@Model.Mensagem</div>
@@ -187,6 +166,18 @@ else
             </div>
         }
     </section>
+
+    <div class="d-flex justify-content-end align-items-start flex-wrap gap-3">
+        @if (l.Total > 0)
+        {
+            <form method="post" asp-page-handler="Esvaziar"
+                  data-confirmar
+                  data-mensagem="Esta ação apaga todas as tarefas na lixeira do banco de dados e não pode ser desfeita."
+                  data-botao="Sim, excluir definitivamente" );">
+                <button class="btn btn-esvaziar"><i class="bi bi-trash3 me-1"></i> Esvaziar lixeira</button>
+            </form>
+        }
+    </div>
 }
 
 @section Scripts {

@@ -96,7 +96,8 @@ else
                                 <li>
                                     <button type="button" class="dropdown-item" data-editar
                                             data-id="@p.Id" data-nome="@p.Nome" data-descricao="@p.Descricao"
-                                            data-url="@p.UrlRepositorio" data-stack="@p.Stack" data-status="@p.Status">
+                                            data-url="@p.UrlRepositorio" data-stack="@p.Stack" data-status="@p.Status"
+                                            data-notion="@p.UrlNotion">
                                         <i class="bi bi-pencil me-2"></i>Editar
                                     </button>
                                 </li>
@@ -130,16 +131,24 @@ else
                     </div>
 
                     <div class="sga-card-footer">
-                        @if (!string.IsNullOrEmpty(p.UrlRepositorio))
-                        {
-                            <a href="@p.UrlRepositorio" target="_blank" rel="noopener">
-                                <i class="bi bi-github me-1"></i>@p.UrlRepositorio.Replace("https://", "").Replace("http://", "")
-                            </a>
-                        }
-                        else
-                        {
-                            <span>Sem repositório</span>
-                        }
+                        <div class="sga-links">
+                            @if (!string.IsNullOrEmpty(p.UrlRepositorio))
+                            {
+                                <a class="gh" href="@p.UrlRepositorio" target="_blank" rel="noopener">
+                                    <i class="bi bi-github me-1"></i>@p.UrlRepositorio.Replace("https://", "").Replace("http://", "")
+                                </a>
+                            }
+                            @if (!string.IsNullOrEmpty(p.UrlNotion))
+                            {
+                                <a class="nt" href="@p.UrlNotion" target="_blank" rel="noopener" title="Abrir no Notion">
+                                    <i class="bi bi-journal-text me-1"></i>Notion
+                                </a>
+                            }
+                            @if (string.IsNullOrEmpty(p.UrlRepositorio) && string.IsNullOrEmpty(p.UrlNotion))
+                            {
+                                <span>Sem links</span>
+                            }
+                        </div>
                         <span class="text-nowrap">Criado @Tempo(p.DataCriado)</span>
                     </div>
                 </div>
@@ -181,6 +190,13 @@ else
                     <label asp-for="Form.UrlRepositorio" class="form-label">URL do repositório</label>
                     <input asp-for="Form.UrlRepositorio" class="form-control" placeholder="https://github.com/usuario/projeto" />
                     <span asp-validation-for="Form.UrlRepositorio" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Form.UrlNotion" class="form-label">Link do Notion</label>
+                    <input asp-for="Form.UrlNotion" class="form-control" placeholder="https://www.notion.so/sua-pagina" />
+                    <div class="form-text">Página ou espaço de trabalho com a documentação do projeto.</div>
+                    <span asp-validation-for="Form.UrlNotion" class="text-danger small"></span>
                 </div>
 
                 <div class="mb-3">
@@ -255,7 +271,7 @@ else
         document.querySelectorAll('[data-novo]').forEach(btn => {
             btn.addEventListener('click', () => {
                 campo('Id').value = 0;
-                ['Nome', 'Descricao', 'UrlRepositorio', 'Stack'].forEach(n => campo(n).value = '');
+                ['Nome', 'Descricao', 'UrlRepositorio', 'UrlNotion', 'Stack'].forEach(n => campo(n).value = '');
                 formProjeto.querySelectorAll('.text-danger, .alert-danger').forEach(e => e.textContent = '');
                 bootstrap.Modal.getOrCreateInstance(modalProjeto).show();
             });
@@ -268,6 +284,7 @@ else
                 campo('Nome').value = btn.dataset.nome || '';
                 campo('Descricao').value = btn.dataset.descricao || '';
                 campo('UrlRepositorio').value = btn.dataset.url || '';
+                campo('UrlNotion').value = btn.dataset.notion || '';
                 campo('Stack').value = btn.dataset.stack || '';
                 campo('Status').value = btn.dataset.status;
                 formProjeto.querySelectorAll('.text-danger, .alert-danger').forEach(e => e.textContent = '');

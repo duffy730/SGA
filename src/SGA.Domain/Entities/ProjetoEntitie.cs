@@ -1,5 +1,6 @@
 ﻿using SGA.Domain.Enums;
 using SGA.Domain.Exceptions;
+using SGA.Domain.Validation;
 using static SGA.Domain.Enums.Enumerators;
 
 namespace SGA.Domain.Entities;
@@ -11,6 +12,7 @@ public class ProjetoEntitie
     public string? Descricao { get; private set; }
     public string? UrlRepositorio { get; private set; }
     public string? Stack { get; private set; }
+    public string? UrlNotion { get; private set; }
     public Enumerators.StatusProjeto Status { get; set; }
     public DateTime DataCriado { get; private set; }
     public DateTime? DataExcluido { get; private set; }
@@ -23,23 +25,38 @@ public class ProjetoEntitie
     }
 
     public ProjetoEntitie(string nome, string? descricao = null,
-               string? urlRepositorio = null, string? stack = null)
+                          string? urlRepositorio = null, string? stack = null,
+                          string? urlNotion = null)
     {
         DefinirNome(nome);
         Descricao = descricao;
         UrlRepositorio = urlRepositorio;
         Stack = stack;
+        DefinirUrlNotion(urlNotion);
         Status = StatusProjeto.EmAndamento;
         DataCriado = DateTime.UtcNow;
     }
 
     public void Atualizar(string nome, string? descricao,
-                          string? urlRepositorio, string? stack)
+                          string? urlRepositorio, string? stack, 
+                          string? urlNotion)
     {
         DefinirNome(nome);
         Descricao = descricao;
         UrlRepositorio = urlRepositorio;
         Stack = stack;
+        DefinirUrlNotion(urlNotion);
+    }
+
+    private void DefinirUrlNotion(string? url)
+    {
+        if (!LinkNotion.TentarNormalizar(url, out var normalizado))
+            throw new SgaException(CodigosErro.ProjetoNotionUrlInvalida);
+
+        if (normalizado is { Length: > 300 })
+            throw new SgaException(CodigosErro.ProjetoNotionUrlMuitoLonga);
+
+        UrlNotion = normalizado;
     }
 
     public void AlterarStatus(StatusProjeto novoStatus) => Status = novoStatus;
