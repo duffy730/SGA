@@ -52,6 +52,14 @@
     "mensagem": "Projeto concluído não aceita novas tarefas. Reabra o projeto primeiro. (regra futura)",
     "status": 409
   },
+  "PROJETO_NOTION_URL_INVALIDA": {
+    "mensagem": "O link do Notion é inválido. Use um endereço https de notion.so ou notion.site.",
+    "status": 400
+  },
+  "PROJETO_NOTION_URL_MUITO_LONGA": {
+    "mensagem": "O link do Notion deve ter no máximo 300 caracteres.",
+    "status": 400
+  },
 
   // Tarefas
   "TAREFA_TITULO_OBRIGATORIO": {

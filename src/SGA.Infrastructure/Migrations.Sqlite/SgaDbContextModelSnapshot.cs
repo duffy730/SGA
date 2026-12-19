@@ -45,6 +45,10 @@ namespace SGA.Infrastructure.Migrations.Sqlite
                     b.Property<int>("Status")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("UrlNotion")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("UrlRepositorio")
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");

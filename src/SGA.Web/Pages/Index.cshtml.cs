@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SGA.Application.DTOs;
 using SGA.Application.Services;
+using SGA.Application.Validation;
 using SGA.Domain.Exceptions;
 using SGA.Web.Erros;
 using System.ComponentModel.DataAnnotations;
@@ -52,6 +53,10 @@ public class IndexModel : PageModel
         [StringLength(200, ErrorMessage = "Máximo de 200 caracteres.")]
         public string? Stack { get; set; }
 
+        [NotionUrl]
+        [StringLength(300, ErrorMessage = "Máximo de 300 caracteres.")]
+        public string? UrlNotion { get; set; }
+
         public StatusProjeto Status { get; set; }
     }
 
@@ -71,14 +76,16 @@ public class IndexModel : PageModel
                     Nome = Form.Nome,
                     Descricao = Form.Descricao,
                     UrlRepositorio = Form.UrlRepositorio,
-                    Stack = Form.Stack
+                    Stack = Form.Stack,
+                    UrlNotion = Form.UrlNotion
                 });
                 Mensagem = "Projeto criado com sucesso.";
             }
             else
             {
                 await _service.EditarAsync(Form.Id, Form.Nome, Form.Descricao,
-                                           Form.UrlRepositorio, Form.Stack, Form.Status);
+                                           Form.UrlRepositorio, Form.Stack, 
+                                           Form.UrlNotion, Form.Status);
                 Mensagem = "Projeto atualizado.";
             }
         }

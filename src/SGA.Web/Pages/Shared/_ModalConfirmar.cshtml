@@ -16,3 +16,53 @@
         </div>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const el = document.getElementById('modalConfirmar');
+
+        // Plano B: sem modal ou sem Bootstrap, usa a confirmação nativa
+        if (!el || typeof bootstrap === 'undefined') {
+            console.warn('Modal de confirmação indisponível: usando confirm() nativo.');
+            document.addEventListener('submit', e => {
+                const f = e.target;
+                if (f.matches?.('form[data-confirmar]') && !confirm(f.dataset.titulo || 'Confirmar?'))
+                    e.preventDefault();
+            });
+            return;
+        }
+
+        const modal = bootstrap.Modal.getOrCreateInstance(el);
+        const titulo = document.getElementById('confirmarTitulo');
+        const texto = document.getElementById('confirmarTexto');
+        const aviso = document.getElementById('confirmarAviso');
+        const ok = document.getElementById('confirmarOk');
+        let alvo = null;
+
+        document.addEventListener('submit', e => {
+            const form = e.target;
+            if (!form.matches?.('form[data-confirmar]')) return;
+
+            e.preventDefault();
+            alvo = form;
+
+            titulo.textContent = form.dataset.titulo || 'Excluir?';
+            texto.textContent = form.dataset.mensagem || '';
+            ok.textContent = form.dataset.botao || 'Sim, excluir';
+
+            const msg = form.dataset.aviso;
+            aviso.textContent = msg || '';
+            aviso.classList.toggle('d-none', !msg);
+
+            modal.show();
+        });
+
+        ok.addEventListener('click', () => {
+            if (!alvo) return;
+            const form = alvo;
+            alvo = null;
+            modal.hide();
+            // Chamada direta ao método do protótipo: não é afetada por campos chamados "submit"
+            HTMLFormElement.prototype.submit.call(form);
+        });
+    });
+</script>
